@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartVenue AI | Premium Coordination Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --background: #08080a;
+            --surface: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --secondary: #06b6d4;
+            --accent: #f43f5e;
+            --text-main: #f0f0f2;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.05) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .status-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Layout Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 380px;
+            gap: 1.5rem;
+            height: calc(100vh - 180px);
+        }
+
+        .panel-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Heatmap */
+        .heatmap-container {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .zone {
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .zone:hover {
+            transform: scale(1.02);
+            filter: brightness(1.2);
+        }
+
+        .zone-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .zone-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin-top: 0.75rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 1s ease-in-out;
+        }
+
+        /* Queue List */
+        .queue-container {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .poi-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .poi-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .poi-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .poi-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .poi-details h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .poi-details span {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .poi-stats {
+            text-align: right;
+        }
+
+        .wait-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .poi-status {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            margin-top: 0.25rem;
+            display: inline-block;
+        }
+
+        /* AI Assistant */
+        .ai-container {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .ai-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(to right, rgba(99, 102, 241, 0.05), transparent);
+        }
+
+        .ai-body {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .insight-card {
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .insight-card.alert {
+            background: rgba(244, 63, 94, 0.05);
+            border-color: rgba(244, 63, 94, 0.2);
+        }
+
+        .insight-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .insight-msg {
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            filter: brightness(1.2);
+            transform: translateY(-1px);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="glass">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <i data-lucide="zap" color="white"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>SmartVenue AI</h1>
+                    <p>PRECISION COORDINATION</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="status-badge">
+                    <div class="pulse"></div>
+                    Super Bowl LXI Live
+                </div>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Heatmap Section -->
+            <div class="glass heatmap-container">
+                <div class="panel-title">
+                    <span>Crowd Density Map</span>
+                    <span id="update-time">00:00:00</span>
+                </div>
+                <div class="map-grid" id="map-grid">
+                    <!-- Zones injected by JS -->
+                </div>
+            </div>
+
+            <!-- Queues Section -->
+            <div class="glass queue-container">
+                <div class="panel-title">
+                    <span>Live Wait Times</span>
+                    <span>Sensors: 48</span>
+                </div>
+                <div id="poi-list">
+                    <!-- POIs injected by JS -->
+                </div>
+            </div>
+
+            <!-- AI Assistant Section -->
+            <div class="glass ai-container">
+                <div class="ai-header">
+                    <i data-lucide="bot" color="#6366f1"></i>
+                    <h3 style="font-size: 1rem; font-weight: 700;">Venue AI Agent</h3>
+                </div>
+                <div class="ai-body" id="insight-list">
+                    <!-- Insights injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulation Data
+        const zones = [
+            { id: 'z1', name: 'North Stand', density: 45 },
+            { id: 'z2', name: 'South Stand', density: 88 },
+            { id: 'z3', name: 'East Gallery', density: 62 },
+            { id: 'z4', name: 'West Gallery', density: 30 }
+        ];
+
+        const pois = [
+            { name: 'Pizza Gate', type: 'food', wait: 15, status: 'busy' },
+            { name: 'Burger Hub', type: 'food', wait: 5, status: 'open' },
+            { name: 'Restroom North', type: 'restroom', wait: 2, status: 'open' },
+            { name: 'Restroom South', type: 'restroom', wait: 12, status: 'busy' },
+            { name: 'Gate 4 Entry', type: 'gate', wait: 20, status: 'busy' }
+        ];
+
+        function updateUI() {
+            // Render Zones
+            const mapGrid = document.getElementById('map-grid');
+            mapGrid.innerHTML = zones.map(z => `
+                <div class="zone" style="background: rgba(99, 102, 241, ${z.density/150}); border-color: rgba(99, 102, 241, ${z.density/100})">
+                    <span class="zone-name">${z.name}</span>
+                    <span class="zone-value">${z.density}%</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${z.density}%; background: ${z.density > 80 ? '#f43f5e' : '#34d399'}"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render POIs
+            const poiList = document.getElementById('poi-list');
+            poiList.innerHTML = pois.map(p => `
+                <div class="poi-card">
+                    <div class="poi-info">
+                        <div class="poi-icon" style="background: ${p.status === 'busy' ? 'rgba(244, 63, 94, 0.1)' : 'rgba(16, 185, 129, 0.1)'}; color: ${p.status === 'busy' ? '#f43f5e' : '#10b981'}">
+                            <i data-lucide="${p.type === 'food' ? 'utensils' : p.type === 'restroom' ? 'user' : 'door-open'}" size="16"></i>
+                        </div>
+                        <div class="poi-details">
+                            <h4>${p.name}</h4>
+                            <span>${p.type}</span>
+                        </div>
+                    </div>
+                    <div class="poi-stats">
+                        <div class="wait-time">${p.wait}m</div>
+                        <span class="poi-status" style="background: ${p.status === 'busy' ? 'rgba(244, 63, 94, 0.1)' : 'rgba(16, 185, 129, 0.1)'}; color: ${p.status === 'busy' ? '#f43f5e' : '#10b981'}">${p.status}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render Insights
+            renderInsights();
+            
+            // Re-run Lucide icons
+            lucide.createIcons();
+
+            // Update Time
+            document.getElementById('update-time').innerText = new Date().toLocaleTimeString();
+        }
+
+        function renderInsights() {
+            const list = document.getElementById('insight-list');
+            let html = '';
+
+            const crowded = zones.find(z => z.density > 80);
+            if (crowded) {
+                html += `
+                    <div class="insight-card alert">
+                        <div class="insight-header" style="color: #f43f5e;">
+                            <i data-lucide="alert-triangle" size="14"></i> CROWD WARNING
+                        </div>
+                        <p class="insight-msg">${crowded.name} is reaching peak capacity. I recommend re-routing security to the South Entrance.</p>
+                        <button class="action-btn" style="background: #f43f5e;">Deploy Marshals <i data-lucide="arrow-right" size="12"></i></button>
+                    </div>
+                `;
+            }
+
+            const fastFood = pois.find(p => p.type === 'food' && p.wait < 10);
+            if (fastFood) {
+                html += `
+                    <div class="insight-card">
+                        <div class="insight-header" style="color: #6366f1;">
+                            <i data-lucide="sparkles" size="14"></i> OPTIMIZATION
+                        </div>
+                        <p class="insight-msg">${fastFood.name} currently has minimal wait times. Push this to nearby users?</p>
+                        <button class="action-btn">Send Promo <i data-lucide="arrow-right" size="12"></i></button>
+                    </div>
+                `;
+            }
+
+            list.innerHTML = html;
+        }
+
+        // Live Simulation Logic
+        setInterval(() => {
+            zones.forEach(z => {
+                z.density = Math.max(10, Math.min(100, z.density + Math.floor(Math.random() * 7 - 3)));
+            });
+            pois.forEach(p => {
+                p.wait = Math.max(1, Math.min(30, p.wait + Math.floor(Math.random() * 3 - 1)));
+            });
+            updateUI();
+        }, 5000);
+
+        // Initial Run
+        updateUI();
+    </script>
+</body>
+</html>

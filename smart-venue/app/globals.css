@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0a0a0c;
+  --foreground: #f0f0f2;
+  --primary: #6366f1;
+  --secondary: #06b6d4;
+  --accent: #f43f5e;
+  --card-bg: rgba(255, 255, 255, 0.03);
+  --border-color: rgba(255, 255, 255, 0.1);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Inter', sans-serif;
+}
+
+@layer components {
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .accent-gradient {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+  }
+
+  .badge-busy {
+    @apply bg-red-500/20 text-red-400 border border-red-500/50;
+  }
+
+  .badge-open {
+    @apply bg-emerald-500/20 text-emerald-400 border border-emerald-500/50;
+  }
+}
