@@ -496,17 +496,27 @@
                 // Labels
                 if (i % 2 === 0) {
                     const angle = (i + 0.5) * ((2 * Math.PI) / zoneCount) - Math.PI/2;
-                    const lx = 200 + 180 * Math.cos(angle);
-                    const ly = 200 + 180 * Math.sin(angle);
+                    const lx = 200 + 185 * Math.cos(angle);
+                    const ly = 200 + 185 * Math.sin(angle);
                     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
                     text.setAttribute("x", lx);
                     text.setAttribute("y", ly);
                     text.setAttribute("text-anchor", "middle");
                     text.setAttribute("fill", "white");
-                    text.setAttribute("font-size", "10");
+                    text.setAttribute("font-size", "9");
                     text.setAttribute("font-weight", "bold");
-                    text.setAttribute("opacity", "0.6");
-                    text.textContent = `SEC ${z.name}${i}`;
+                    
+                    const tspanId = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                    tspanId.textContent = `SEC ${z.name}${i}`;
+                    tspanId.setAttribute("opacity", "0.5");
+                    
+                    const tspanPct = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+                    tspanPct.textContent = ` ${z.density}%`;
+                    tspanPct.setAttribute("fill", getDensityColor(z));
+                    tspanPct.setAttribute("opacity", "1");
+
+                    text.appendChild(tspanId);
+                    text.appendChild(tspanPct);
                     labelsLayer.appendChild(text);
                 }
             });
